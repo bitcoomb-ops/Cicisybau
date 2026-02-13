@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Granite Elite Memory</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --granite-base: #cfd3d8;
+            --ui-panel: #e0e5ec;
+            --text-dark: #2d3436;
+            --accent-rainbow: linear-gradient(45deg, #ff9a9e, #fad0c4, #a1c4fd, #c2e9fb, #d4fc79, #96e6a1);
+        }
+
+        /* --- KUNCI LAYAR (No Scroll, No Zoom) --- */
+        * { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; 
+            /* Mematikan kemampuan seleksi teks */
+            user-select: none;
+            -webkit-user-select: none;
+            /* Mematikan highlight biru saat klik di mobile */
+            -webkit-tap-highlight-color: transparent;
+            touch-action: none; /* Mematikan semua gesture browser termasuk zoom & scroll */
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: var(--granite-base);
+            position: fixed; /* Memastikan body tidak bergeser */
+            overflow: hidden;
+        }
+
+        /* --- GRANITE BACKGROUND ANIMATION --- */
+        .granite-bg {
+            position: absolute;
+            top: 0; left: 0; width: 200%; height: 200%;
+            background-color: #d1d5db;
+            background-image: 
+                radial-gradient(circle at 2px 2px, #9ca3af 1.2px, transparent 0),
+                radial-gradient(circle at 15px 15px, #4b5563 1px, transparent 0),
+                radial-gradient(circle at 30px 30px, #ffffff 0.8px, transparent 0);
+            background-size: 50px 50px, 70px 70px, 100px 100px;
+            opacity: 0.35;
+            animation: moveGranite 60s linear infinite;
+            z-index: -1;
+        }
+
+        @keyframes moveGranite {
+            from { transform: translate(0, 0); }
+            to { transform: translate(-100px, -100px); }
+        }
+
+        .rainbow-glow {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at center, rgba(255,255,255,0.2) 0%, rgba(161,196,253,0.05) 100%);
+            z-index: -1;
+        }
+
+        /* --- 3D NEUMORPHIC CONTAINER --- */
+        .main-container {
+            background: var(--ui-panel);
+            border-radius: 40px;
+            padding: 2.5rem;
+            width: 92%;
+            max-width: 460px;
+            /* Neumorphism 3D */
+            box-shadow: 18px 18px 36px #b8bcc2, -18px -18px 36px #ffffff;
+            border: 1px solid rgba(255,255,255,0.5);
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--text-dark);
+            margin-bottom: 1.5rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        /* --- TABS --- */
+        .tabs {
+            display: flex;
+            background: #d1d8e0;
+            padding: 6px;
+            border-radius: 20px;
+            margin-bottom: 1.5rem;
+            box-shadow: inset 6px 6px 12px #b1b8c0, inset -6px -6px 12px #f1f8ff;
+        }
+
+        .tab {
+            flex: 1; padding: 12px; border: none; background: transparent;
+            font-weight: 700; color: #7f8c8d; cursor: pointer; border-radius: 15px;
+            transition: 0.2s; font-size: 0.75rem;
+        }
+
+        .tab.active {
+            background: var(--ui-panel);
+            color: var(--text-dark);
+            box-shadow: 4px 4px 10px #b8bcc2, -2px -2px 5px #ffffff;
+        }
+
+        /* --- STATS --- */
+        .stats {
+            display: flex; justify-content: space-around; margin-bottom: 1.5rem;
+        }
+
+        .stat-box {
+            background: var(--ui-panel);
+            padding: 12px 20px;
+            border-radius: 20px;
+            box-shadow: 6px 6px 12px #b8bcc2, -6px -6px 12px #ffffff;
+            min-width: 100px;
+        }
+
+        .stat-box small { font-size: 0.6rem; font-weight: 800; color: #95a5a6; display: block; margin-bottom: 4px; }
+        .stat-box b { font-size: 1.2rem; color: var(--text-dark); }
+
+        /* --- GRID --- */
+        .grid { display: grid; gap: 12px; margin-bottom: 1.5rem; }
+
+        .card {
+            aspect-ratio: 1/1; cursor: pointer; perspective: 1000px;
+        }
+
+        .card-inner {
+            position: relative; width: 100%; height: 100%;
+            transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform-style: preserve-3d;
+        }
+
+        .card.flipped .card-inner { transform: rotateY(180deg); }
+
+        .card-face {
+            position: absolute; width: 100%; height: 100%;
+            backface-visibility: hidden; border-radius: 18px;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        .card-front {
+            background: var(--ui-panel);
+            box-shadow: 8px 8px 16px #b8bcc2, -8px -8px 16px #ffffff;
+            border: 1px solid rgba(255,255,255,0.4);
+        }
+
+        .card-front::after {
+            content: ''; width: 25%; height: 25%;
+            background: var(--accent-rainbow); border-radius: 50%; opacity: 0.4;
+        }
+
+        .card-back {
+            background: #ffffff; color: var(--text-dark); font-weight: 800;
+            transform: rotateY(180deg);
+            box-shadow: inset 6px 6px 12px #d1d5db, inset -6px -6px 12px #ffffff;
+        }
+
+        .card.matched .card-back {
+            background: var(--accent-rainbow); color: white;
+            box-shadow: 0 0 15px rgba(161,196,253,0.6);
+        }
+
+        /* --- RESTART BUTTON --- */
+        button.reset {
+            width: 100%; padding: 18px; border-radius: 22px; border: none;
+            background: var(--ui-panel); color: var(--text-dark); font-weight: 800;
+            box-shadow: 8px 8px 16px #b8bcc2, -8px -8px 16px #ffffff;
+            cursor: pointer; transition: 0.2s; text-transform: uppercase; letter-spacing: 2px;
+        }
+
+        button.reset:active { box-shadow: inset 4px 4px 8px #b8bcc2; transform: scale(0.98); }
+
+    </style>
+</head>
+<body oncontextmenu="return false;"> <div class="granite-bg"></div>
+    <div class="rainbow-glow"></div>
+
+    <div class="main-container">
+        <h1>Memory Game </h1>
+
+        <div class="tabs">
+            <button class="tab active" onclick="setLvl('easy', this)">CORE</button>
+            <button class="tab" onclick="setLvl('medium', this)">NODE</button>
+            <button class="tab" onclick="setLvl('hard', this)">MATRIX</button>
+        </div>
+
+        <div class="stats">
+            <div class="stat-box"><small>TIME</small><b id="timer">0s</b></div>
+            <div class="stat-box"><small>MOVES</small><b id="moves">0</b></div>
+        </div>
+
+        <div class="grid" id="game-grid"></div>
+
+        <button class="reset" onclick="initGame()">System Reset</button>
+    </div>
+
+    <script>
+        // Kunci Zoom via JS (Tambahan keamanan)
+        document.addEventListener('touchstart', function (event) {
+            if (event.touches.length > 1) { event.preventDefault(); }
+        }, { passive: false });
+
+        let currentLvl = 'easy';
+        let flipped = [];
+        let moves = 0;
+        let seconds = 0;
+        let timer;
+        let isLock = false;
+
+        const lvls = {
+            easy: { grid: 3, pairs: 4, joker: true, fSize: '2rem' },
+            medium: { grid: 4, pairs: 8, joker: false, fSize: '1.8rem' },
+            hard: { grid: 6, pairs: 18, joker: false, fSize: '1.2rem' }
+        };
+
+        function setLvl(l, btn) {
+            document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentLvl = l;
+            initGame();
+        }
+
+        function initGame() {
+            clearInterval(timer);
+            const gridEl = document.getElementById('game-grid');
+            const conf = lvls[currentLvl];
+            
+            gridEl.style.gridTemplateColumns = `repeat(${conf.grid}, 1fr)`;
+            gridEl.innerHTML = '';
+            flipped = []; moves = 0; seconds = 0; isLock = false;
+            document.getElementById('moves').innerText = '0';
+            document.getElementById('timer').innerText = '0s';
+
+            let items = [];
+            for(let i=1; i<=conf.pairs; i++) items.push(i, i);
+            if(conf.joker) items.push('⭐');
+            
+            items.sort(() => Math.random() - 0.5).forEach(val => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <div class="card-inner">
+                        <div class="card-face card-front"></div>
+                        <div class="card-face card-back" style="font-size:${conf.fSize}">${val}</div>
+                    </div>`;
+                
+                if(val === '⭐') {
+                    setTimeout(() => card.classList.add('flipped'), 600);
+                } else {
+                    card.onclick = () => {
+                        if(isLock || card.classList.contains('flipped')) return;
+                        card.classList.add('flipped');
+                        flipped.push({card, val});
+                        if(flipped.length === 2) {
+                            moves++;
+                            document.getElementById('moves').innerText = moves;
+                            check();
+                        }
+                    };
+                }
+                gridEl.appendChild(card);
+            });
+
+            timer = setInterval(() => { seconds++; document.getElementById('timer').innerText = seconds + 's'; }, 1000);
+        }
+
+        function check() {
+            isLock = true;
+            const [c1, c2] = flipped;
+            if(c1.val === c2.val) {
+                c1.card.classList.add('matched');
+                c2.card.classList.add('matched');
+                flipped = [];
+                isLock = false;
+                if(document.querySelectorAll('.matched').length === lvls[currentLvl].pairs * 2) {
+                    clearInterval(timer);
+                }
+            } else {
+                setTimeout(() => {
+                    c1.card.classList.remove('flipped');
+                    c2.card.classList.remove('flipped');
+                    flipped = [];
+                    isLock = false;
+                }, 800);
+            }
+        }
+
+        initGame();
+    </script>
+</body>
+</html>
